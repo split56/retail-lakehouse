@@ -1,0 +1,4 @@
+confluent-kafka==2.16.2
+psycopg2-binary==2.9.13
+py4j==0.10.9.9
+pyspark==3.5.8

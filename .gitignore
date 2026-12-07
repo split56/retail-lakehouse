@@ -1,0 +1,64 @@
+
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# PyCharm
+.idea/
+
+# macOS
+.DS_Store
+
+# Credentials and environment variables
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Generated source data
+data/landing/*
+!data/landing/.gitkeep
+
+# Iceberg warehouse
+data/warehouse/*
+!data/warehouse/.gitkeep
+
+# Spark
+spark-warehouse/
+spark-events/
+metastore_db/
+derby.log
+.ivy2/
+
+# Streaming checkpoints
+checkpoints/*
+!checkpoints/.gitkeep
+
+# Generated data files
+*.parquet
+*.avro
+*.orc
+
+# Pipeline logs
+logs/
+*.log
+
+# Docker persistent data
+docker-data/
+minio-data/
+
+# Temporary files
+tmp/
+temp/
+
+# Generated exports
+exports/
