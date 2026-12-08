@@ -13,33 +13,41 @@ def ingest_batch(spark, batch_id):
         "refunds": "refund_events"
     }
 
+    batch_path = LANDING / batch_id
+
+    if not batch_path.is_dir():
+        raise FileNotFoundError(batch_path)
+
     for dataset, table in sources.items():
-        path = LANDING / batch_id / dataset
+        path = batch_path / dataset
         if not path.is_dir():
-            path = LANDING / batch_id / f"{dataset}.json"
+            path = batch_path / f"{dataset}.json"
 
         if not path.exists():
             continue
 
         df = (
-            spark.read.text(str(path))
+            spark.read
+            .option("pathGlobFilter","*.json")
+            .text(str(path)) # preserve raw json without schema enforcement
             .select(
-                F.input_file_name().alias("source_file"),
+                F.input_file_name().alias("source_file"), # track source files
                 F.col("value").alias("raw_payload")
             )
             .filter(F.length(F.trim("raw_payload")) > 0)
         )
 
         bronze = (
-            df.groupBy("source_file",'raw_payload')
+            df.groupBy("source_file",'raw_payload') # count identical payloads
             .count()
             .withColumn(
                 "occurrence",
-                F.explode(F.sequence(F.lit(1), F.col("count")))
+                F.explode(F.sequence(F.lit(1), F.col("count"))) # preserve dupe deliveries
             )
             .withColumn("batch_id", F.lit(batch_id))
             .withColumn(
                 "delivery_id",
+                # generate deterministic delivery identity
                 F.sha2(
                     F.to_json(F.struct(
                         "batch_id",
@@ -69,7 +77,7 @@ def ingest_batch(spark, batch_id):
             
             when not matched then insert * 
         """)
-
+        spark.catalog.dropTempView("incoming")
         print(f"Ingested {batch_id}/{dataset}")
 
 if __name__ == "__main__":

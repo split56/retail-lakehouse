@@ -10,6 +10,7 @@ try:
     assert refunds.count() == 2
 
     assert orders.select("delivery_id").distinct().count() == 10
+    assert refunds.select("delivery_id").distinct().count() == 2
 
     orders.groupBy("batch_id").count().show()
 
