@@ -51,6 +51,10 @@ def get_spark(app_name = "retail_lakehouse", kafka = False):
             "spark.sql.catalog.lakehouse.warehouse",
             WAREHOUSE.as_uri()
         ) # defines table storage location
+        .config(
+            "spark.sql.optimizer.runtime.rowLevelOperationGroupFilter.enabled",
+            "false"
+        )
         .getOrCreate()
     )
 
