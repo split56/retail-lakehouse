@@ -18,7 +18,9 @@ ORDER_SCHEMA = """
     order_date STRING,
     status STRING,
     source_version INT,
-    event_time STRING
+    event_time STRING,
+    discount_code STRING,
+    sales_channel STRING
 """
 
 REFUND_SCHEMA = """
@@ -42,7 +44,9 @@ ORDER_COLUMNS = [
     "status",
     "source_version",
     "event_id",
-    "event_time"
+    "event_time",
+    "discount_code",
+    "sales_channel"
 ]
 
 REFUND_COLUMNS = [
@@ -158,12 +162,21 @@ def transform_orders(spark, batch_id):
             "Invalid event ID or malformed JSON"
 
         ).when(
-            ~F.col("schema_version").eqNullSafe(F.lit(1))
+            F.col("schema_version").isNull()
+            | ~F.col("schema_version").isin(1, 2)
             | ~F.col("event_type").eqNullSafe(
                 F.lit("order_upsert")
             ),
             "Unsupported event contract"
-
+        ).when(
+            (F.col("schema_version") == 2)
+            & (
+                F.col("sales_channel").isNull()
+                | ~F.col("sales_channel").isin(
+                    "web", "mobile", "store"
+                )
+            ),
+            "Invalid sales channel"
         ).when(
             F.col("order_id").isNull()
             | (F.col("order_id") <= 0)
@@ -214,7 +227,9 @@ def transform_orders(spark, batch_id):
         "quantity",
         "unit_price",
         "order_date",
-        "status"
+        "status",
+        "discount_code",
+        "sales_channel"
     ]
 
     # Check conflicting states within the batch.
