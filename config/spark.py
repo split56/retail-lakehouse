@@ -54,7 +54,7 @@ def get_spark(app_name = "retail_lakehouse", kafka = False):
         .config(
             "spark.sql.optimizer.runtime.rowLevelOperationGroupFilter.enabled",
             "false"
-        )
+        ) # disables an optimization that Spark uses to identify affected files during row-level operations such as MERGE
         .getOrCreate()
     )
 
