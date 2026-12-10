@@ -30,8 +30,8 @@ def setup_tables(spark):
         """)
 
     # silver orders
-    spark.sql(f"""
-        create table if not exists 
+    spark.sql("""
+        CREATE TABLE IF NOT EXISTS
         lakehouse.silver.orders (
             order_id BIGINT,
             customer_id BIGINT,
@@ -42,10 +42,12 @@ def setup_tables(spark):
             status STRING,
             source_version INT,
             event_id STRING,
-            event_time TIMESTAMP
+            event_time TIMESTAMP,
+            discount_code STRING,
+            sales_channel STRING
         )
-        using iceberg
-        partitioned by (months(order_date))
+        USING iceberg
+        PARTITIONED BY (months(order_date))
         TBLPROPERTIES (
             'format-version' = '2',
             'write.merge.mode' = 'copy-on-write'
