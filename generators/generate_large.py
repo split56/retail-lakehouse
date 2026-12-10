@@ -82,13 +82,21 @@ def generate_orders(spark, n):
     return orders
 
 
+
 if __name__ == "__main__":
 
     parser = argparse.ArgumentParser()
+
     parser.add_argument(
         "--rows",
         type=int,
         default=1_000_000
+    )
+
+    parser.add_argument(
+        "--batch-id",
+        type=str,
+        default="historical"
     )
 
     args = parser.parse_args()
@@ -96,13 +104,17 @@ if __name__ == "__main__":
     spark = get_spark("GenerateHistoricalOrders")
 
     try:
+        output = (
+            ROOT / "data" / "landing"
+            / args.batch_id / "orders"
+        )
+
         orders = generate_orders(spark, args.rows)
 
-        orders.write \
-            .mode("errorifexists") \
-            .json(str(LANDING / "orders"))
+        orders.write.mode("errorifexists").json(str(output))
 
-        print("Generated orders:", args.rows)
+        print(f"Generated {args.rows:,} orders")
+        print(f"Output: {output}")
 
     finally:
         spark.stop()
