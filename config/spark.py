@@ -7,7 +7,13 @@ from pyspark.sql import SparkSession
 ROOT = Path(__file__).resolve().parents[1]
 
 #stores iceberg data and metadata under data/warehouse
-WAREHOUSE = ROOT / "data" / "warehouse"
+WAREHOUSE = Path(
+    os.environ.get(
+        "LAKEHOUSE_WAREHOUSE",
+        str(ROOT / "data" / "warehouse")
+    )
+).resolve()
+
 WAREHOUSE.mkdir(parents=True, exist_ok=True)
 
 def get_spark(app_name = "retail_lakehouse", kafka = False):
