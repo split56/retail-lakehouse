@@ -57,30 +57,29 @@ with DAG(
     tags=["retail", "iceberg", "spark"]
 
 ) as dag:
-
     setup = execute(
         "setup_tables",
-        "-m pipelines.setup_tables"
+        '-m orchestration.execute_stage setup "$BATCH_ID"'
     )
 
     bronze = execute(
         "ingest_bronze",
-        '-m pipelines.ingest_bronze "$BATCH_ID"'
+        '-m orchestration.execute_stage bronze "$BATCH_ID"'
     )
 
     silver = execute(
         "transform_silver",
-        '-m pipelines.transform_silver "$BATCH_ID"'
+        '-m orchestration.execute_stage silver "$BATCH_ID"'
     )
 
     quality = execute(
         "validate_silver",
-        "-m tests.validate_pipeline"
+        '-m orchestration.execute_stage quality "$BATCH_ID"'
     )
 
     gold = execute(
         "build_gold",
-        "-m pipelines.build_gold"
+        '-m orchestration.execute_stage gold "$BATCH_ID"'
     )
 
     setup >> bronze >> silver >> quality >> gold
