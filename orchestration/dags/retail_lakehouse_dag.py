@@ -73,6 +73,11 @@ with DAG(
         '-m orchestration.execute_stage quality_bronze "$BATCH_ID"'
     )
 
+    bronze_reconcile = execute(
+        "bronze_reconcile",
+        '-m quality.reconcile_bronze "$BATCH_ID"'
+    )
+
     silver = execute(
         "transform_silver",
         '-m orchestration.execute_stage silver "$BATCH_ID"'
@@ -97,6 +102,7 @@ with DAG(
         setup
         >> bronze
         >> quality_bronze
+        >> bronze_reconcile
         >> silver
         >> quality_silver
         >> gold
