@@ -81,6 +81,30 @@ def setup_tables(spark):
         using iceberg
     """)
 
+    spark.sql(f"""
+        create namespace if not exists 
+        lakehouse.audit
+    """)
+
+    spark.sql("""
+        create table if not exists 
+        lakehouse.audit.quality_results (
+            run_id STRING,
+            batch_id STRING,
+            layer STRING,
+            rule_id STRING,
+            rule_name STRING,
+            severity STRING,
+            checked_records BIGINT,
+            failed_records BIGINT,
+            status STRING,
+            checked_at TIMESTAMP
+        )
+        using iceberg
+        partitioned by (days(checked_at))
+        TBLPROPERTIES ('format-version' = '2')
+    """)
+
 if __name__ == "__main__":
     spark = get_spark("setup_lakehouse")
 

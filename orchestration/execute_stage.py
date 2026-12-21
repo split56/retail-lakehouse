@@ -6,7 +6,7 @@ from pipelines.setup_tables import setup_tables
 from pipelines.ingest_bronze import ingest_batch
 from pipelines.transform_silver import transform_batch
 from pipelines.build_gold import build_gold
-from tests.validate_pipeline import validate_silver
+from quality.run_checks import validate_layer
 
 from orchestration.batch_ledger import (
     initialize,
@@ -34,8 +34,15 @@ def execute_stage(stage, batch_id):
         elif stage == "silver":
             transform_batch(spark, batch_id)
 
-        elif stage == "quality":
-            validate_silver(spark)
+
+        elif stage in [
+            "quality_bronze",
+            "quality_silver",
+            "quality_gold"
+        ]:
+
+            layer = stage.removeprefix("quality_")
+            validate_layer(spark, layer, batch_id)
 
         elif stage == "gold":
             build_gold(spark)
@@ -66,9 +73,11 @@ if __name__ == "__main__":
         choices=[
             "setup",
             "bronze",
+            "quality_bronze",
             "silver",
-            "quality",
-            "gold"
+            "quality_silver",
+            "gold",
+            "quality_gold"
         ]
     )
 
